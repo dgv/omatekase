@@ -313,21 +313,22 @@ case "$OS" in
         setup_apk_repos_alpine
         apk update; setup-xorg-base mate-desktop-environment flatpak \
           mpv atril eom engrampa lightdm dconf dpkg lightdm-openrc wget \
-          htop slick-greeter git papirus-icon-theme font-cantarell \
+          htop slick-greeter git font-cantarell docker udisks2 \
           cups cups-openrc system-config-printer librewolf starship \
           gparted networkmanager network-manager-applet networkmanager-openrc \
           abiword gnumeric fastfetch plymouth plymouth-drm plymouth-openrc-plugin \
           rofi wpa_supplicant libimobiledevice-progs blueman coreutils \
-          glycin-thumbnailer solaar engrampa mate-tweak findutils pciutils udisks2 \
-          qemu-system-x86_64 libvirt-daemon libvirt-daemon-openrc virt-manager docker \
+          glycin-thumbnailer solaar engrampa mate-tweak findutils pciutils \
+          qemu-system-x86_64 libvirt-daemon libvirt-daemon-openrc virt-manager \
           gvfs-mtp gvfs-fuse usbmuxd ifuse transmission-gtk xpad usbutils \
           dbus dbus-x11 dbus-openrc elogind elogind-openrc polkit polkit-elogind \
           xorg-server xf86-input-libinput mesa mesa-dri-gallium mesa-egl \
           pciutils doas bash bash-completion util-linux \
           lm-sensors lm-sensors-sensord lm-sensors-detect 
         
-        wget http://ftp.br.debian.org/debian/pool/main/a/arc-theme/arc-theme_20221218-1_all.deb
-        dpkg --force-all -i arc-theme_20221218-1_all.deb; rm arc-theme_20221218-1_all.deb
+        wget -qO- https://git.io/papirus-icon-theme-install | sh
+        wget http://ftp.br.debian.org/debian/pool/main/a/arc-theme/arc-theme_20221218-5_all.deb
+        dpkg --force-all -i arc-theme_20221218-5_all.deb; rm arc-theme_20221218-5_all.deb
         flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
         
         setup_gpu_alpine
@@ -338,8 +339,10 @@ case "$OS" in
         rm -f /usr/share/xsessions/lightdm-xsession.desktop
         usermod -aG wheel,plugdev,docker "$SUSER" || echo "warning: usermod failed" >&2
         rc-update add dbus default || true
+        rc-update add docker default || true
         rc-update add elogind default || true
         rc-update add lightdm default || true
+        rc-update add libvirtd default || true
         if rc-update --help >/dev/null 2>&1; then
           # best-effort extras, ignore when package absent
           rc-update add networkmanager default 2>/dev/null || true
