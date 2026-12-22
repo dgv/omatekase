@@ -317,8 +317,10 @@ case "$OS" in
           cups cups-openrc system-config-printer librewolf starship \
           gparted networkmanager network-manager-applet networkmanager-openrc \
           abiword gnumeric fastfetch plymouth plymouth-drm plymouth-openrc-plugin \
-          rclone rofi wpa_supplicant libimobiledevice-progs blueman \
-          gvfs-mtp gvfs-fuse usbmuxd ifuse transmission-gtk xpad \
+          rofi wpa_supplicant libimobiledevice-progs blueman coreutils \
+          glycin-thumbnailer solaar engrampa mate-tweak findutils pciutils udisks2 \
+          qemu-system-x86_64 libvirt-daemon libvirt-daemon-openrc virt-manager docker \
+          gvfs-mtp gvfs-fuse usbmuxd ifuse transmission-gtk xpad usbutils \
           dbus dbus-x11 dbus-openrc elogind elogind-openrc polkit polkit-elogind \
           xorg-server xf86-input-libinput mesa mesa-dri-gallium mesa-egl \
           pciutils doas bash bash-completion util-linux \
@@ -334,6 +336,7 @@ case "$OS" in
 
         lightdm_set_greeter "$LIGHTDM_CONF"
         rm -f /usr/share/xsessions/lightdm-xsession.desktop
+        usermod -aG wheel,plugdev,docker "$SUSER" || echo "warning: usermod failed" >&2
         rc-update add dbus default || true
         rc-update add elogind default || true
         rc-update add lightdm default || true
@@ -342,6 +345,10 @@ case "$OS" in
           rc-update add networkmanager default 2>/dev/null || true
           rc-update add cupsd default 2>/dev/null || rc-update add cups default 2>/dev/null || true
         fi
+
+        modprobe tun
+        ls -l /dev/net/tun
+        echo tun | tee -a /etc/modules
         
         if ! grep -q "permit persist ${SUSER} as root" /etc/doas.conf 2>/dev/null; then
           echo "permit persist ${SUSER} as root" >> /etc/doas.conf
@@ -391,7 +398,7 @@ XEOF
         chown "$SUSER" "$_xs"
         chmod 755 "$_xs"
         unset _xs
-
+        
         if ! grep -q "permit persist ${SUSER} as root" /etc/doas.conf 2>/dev/null; then
           echo "permit persist ${SUSER} as root" >> /etc/doas.conf
         fi
